@@ -3,7 +3,7 @@ import BottomNav from "@/components/bottom-nav";
 import BrandMark from "@/components/brand-mark";
 import LanguageSwitcher from "@/components/language-switcher";
 import MediaGallery from "@/components/media-gallery";
-import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { getMediaTokenSecret, getS4Config } from "@/lib/s4-config";
 import { cookies } from "next/headers";
 import { normalizeSiteLanguage, SITE_LANGUAGE_COOKIE } from "@/lib/site-language";
@@ -14,10 +14,19 @@ type MediaItem = {
   viewUrl: string;
   downloadUrl: string;
   title?: string;
+  /** Intrinsic size from the S3 dimension manifest — the tile reserves the
+   *  exact frame before the image arrives, so the masonry never reflows. */
+  width?: number;
+  height?: number;
 };
 
 const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "avif"]);
-const MEDIA_TOKEN_TTL_MS = 60 * 60 * 1000; // 60 min
+/** Pinned 7-day epoch window (never Date.now()+TTL): identical URLs across
+ *  renders are what makes the Vercel edge cache hold. The token must outlive
+ *  the response's s-maxage or cached URLs expire before the cache does. */
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const mediaTokenExpiry = () => (Math.floor(Date.now() / WEEK_MS) + 2) * WEEK_MS;
+const DIMENSIONS_KEY = "_media-index.json";
 
 export const metadata: Metadata = {
   title: "Media – András Dénes | Trombonist",
@@ -38,6 +47,19 @@ function isImageKey(key: string) {
 
 function fileExtension(key: string) {
   return key.split(".").pop()?.toLowerCase() ?? "jpg";
+}
+
+async function getDimensions(client: S3Client, bucket: string, prefix: string) {
+  try {
+    const object = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: `${prefix}/${DIMENSIONS_KEY}` }),
+    );
+    const raw = await object.Body?.transformToString();
+    const parsed = raw ? JSON.parse(raw) : null;
+    return (parsed?.items ?? {}) as Record<string, [number, number]>;
+  } catch {
+    return {} as Record<string, [number, number]>;
+  }
 }
 
 async function getMediaItems(): Promise<MediaItem[]> {
@@ -84,6 +106,8 @@ async function getMediaItems(): Promise<MediaItem[]> {
   // Sort by lastModified descending (fresh to old)
   entries.sort((a, b) => b.lastModified - a.lastModified);
 
+  const dims = await getDimensions(client, cfg.bucket, cfg.prefix.replace(/\/+$/, ""));
+
   return entries.map((entry, index) => {
     const ext = fileExtension(entry.key);
     const ordinal = String(index + 1).padStart(3, "0");
@@ -92,16 +116,19 @@ async function getMediaItems(): Promise<MediaItem[]> {
       {
         key: entry.key,
         name: safeName,
-        exp: Date.now() + MEDIA_TOKEN_TTL_MS,
+        exp: mediaTokenExpiry(),
       },
       tokenSecret,
     );
     const encodedToken = encodeURIComponent(accessToken);
+    const size = dims[entry.key];
 
     return {
       id: `${index}`,
       viewUrl: `/api/media/file?token=${encodedToken}`,
       downloadUrl: `/api/media/file?token=${encodedToken}&download=1`,
+      width: size?.[0],
+      height: size?.[1],
     };
   });
 }

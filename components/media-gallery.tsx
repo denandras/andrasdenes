@@ -10,6 +10,9 @@ type MediaItem = {
   title?: string;
   viewUrl: string;
   downloadUrl: string;
+  /** Intrinsic size from the server-side dimension manifest. */
+  width?: number;
+  height?: number;
 };
 
 /**
@@ -22,31 +25,40 @@ function FxCard({
   src,
   shouldReveal,
   alt,
+  width,
+  height,
   backgroundClassName = "",
   onRevealed,
 }: {
   src: string;
   shouldReveal: boolean;
   alt: string;
+  width?: number;
+  height?: number;
   backgroundClassName?: string;
   onRevealed: () => void;
 }) {
   const [mounted, setMounted] = useState(false);
-  const [ratio, setRatio] = useState("4 / 3");
+  const [probedRatio, setProbedRatio] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
-  // Probe the image's natural aspect ratio (browser HTTP-caches the fetch;
-  // this is the same URL the lightbox shows).
+  // The frame comes from the server-side dimension manifest, so the layout is
+  // final before any byte of the photo arrives. The probe below is ONLY the
+  // fallback for a photo the manifest does not know yet (fresh upload before
+  // the index cron ran) — it must never be the primary source.
+  const ratio =
+    width && height ? `${width} / ${height}` : (probedRatio ?? "4 / 3");
+
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || (width && height)) return;
     // document.createElement: `Image` here is shadowed by the next/image import.
     const probe = document.createElement("img");
     probe.src = src;
     const apply = () => {
       if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
-        setRatio(`${probe.naturalWidth} / ${probe.naturalHeight}`);
+        setProbedRatio(`${probe.naturalWidth} / ${probe.naturalHeight}`);
       }
     };
     if (probe.complete) apply();
@@ -56,7 +68,7 @@ function FxCard({
     return () => {
       probe.onload = null;
     };
-  }, [src, mounted]);
+  }, [src, mounted, width, height]);
 
   // Calm loading: one persistent <img> inside a stable aspect-ratio frame,
   // 300 ms opacity crossfade on load. No WebGL mosaic, no pulse, no zoom,
@@ -110,6 +122,28 @@ export default function MediaGallery({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Hydration safety net: a photo that finished loading BEFORE React hydrated
+  // never fires onLoad, so the tile stayed at its placeholder forever. Mark
+  // every already-complete loader image on mount.
+  useEffect(() => {
+    if (!items.length) return;
+    const sweep = () => {
+      const done: Record<string, boolean> = {};
+      const failed: Record<string, boolean> = {};
+      document.querySelectorAll<HTMLImageElement>("img[data-media-item]").forEach((el) => {
+        const id = el.dataset.mediaItem;
+        if (!id) return;
+        if (el.complete && el.naturalWidth > 0) done[id] = true;
+        else if (el.complete && el.naturalWidth === 0) failed[id] = true;
+      });
+      if (Object.keys(done).length) setLoadedIds((prev) => ({ ...done, ...prev }));
+      if (Object.keys(failed).length) setFailedIds((prev) => ({ ...failed, ...prev }));
+    };
+    sweep();
+    const t = window.setTimeout(sweep, 300);
+    return () => window.clearTimeout(t);
+  }, [items]);
 
   // Track which items have entered the viewport (for lazy loading trigger)
   useEffect(() => {
@@ -179,6 +213,8 @@ export default function MediaGallery({
           const isLoaded = !!loadedIds[item.id];
           const hasFailed = !!failedIds[item.id];
           const isVisible = !!visibleIds[item.id] || index < 6;
+          const frameRatio =
+            item.width && item.height ? `${item.width} / ${item.height}` : "4 / 3";
 
           return (
             <div key={item.id} data-card-id={item.id} className="mb-4 break-inside-avoid">
@@ -191,12 +227,13 @@ export default function MediaGallery({
               >
                 {/* persistent tile: static frame + opacity crossfade on load */}
                 {hasFailed ? (
-                  <div className="relative flex w-full items-center justify-center bg-neutral-dark/60" style={{ aspectRatio: "4 / 3" }}>
+                  <div className="relative flex w-full items-center justify-center bg-neutral-dark/60" style={{ aspectRatio: frameRatio }}>
                     <p className="text-sm text-neutral-500">Image failed to load.</p>
                   </div>
                 ) : !isVisible ? (
-                  // Not yet triggered — static pulse placeholder
-                  <div className="relative w-full" style={{ aspectRatio: "4 / 3" }}>
+                  // Not yet triggered — static placeholder at the SAME ratio, so
+                  // the tile does not resize when it later becomes visible.
+                  <div className="relative w-full" style={{ aspectRatio: frameRatio }}>
                     <div className="absolute inset-0 animate-pulse bg-neutral-dark/70" />
                     <div className="absolute inset-0 flex items-center justify-center">
                       <svg className="h-8 w-8 text-neutral-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -209,6 +246,8 @@ export default function MediaGallery({
                     src={item.viewUrl}
                     shouldReveal={isLoaded}
                     alt={item.title || `Gallery image ${index + 1}`}
+                    width={item.width}
+                    height={item.height}
                     backgroundClassName={imageBackgroundClassName}
                     onRevealed={() => setLoadedIds((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }))}
                   />
@@ -218,6 +257,7 @@ export default function MediaGallery({
                 {isVisible && !isLoaded && !hasFailed && (
                   <img
                     src={item.viewUrl}
+                    data-media-item={item.id}
                     alt=""
                     className="hidden"
                     onLoad={() => setLoadedIds((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }))}
@@ -291,8 +331,8 @@ export default function MediaGallery({
                       <Image
                         src={item.viewUrl}
                         alt={item.title || `Gallery image ${idx + 1}`}
-                        width={1600}
-                        height={1200}
+                        width={item.width ?? 1600}
+                        height={item.height ?? 1200}
                         sizes="90vw"
                         unoptimized
                         onLoad={() => setLoadedIds((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }))}
