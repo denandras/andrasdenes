@@ -3,7 +3,7 @@ import BottomNav from "@/components/bottom-nav";
 import BrandMark from "@/components/brand-mark";
 import LanguageSwitcher from "@/components/language-switcher";
 import MediaGallery from "@/components/media-gallery";
-import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { getMediaTokenSecret, getS4Config } from "@/lib/s4-config";
 import { cookies } from "next/headers";
 import { normalizeSiteLanguage, SITE_LANGUAGE_COOKIE } from "@/lib/site-language";
@@ -11,6 +11,11 @@ import { createMediaAccessToken } from "@/lib/media-access-token";
 
 type MediaItem = {
   id: string;
+  /** Intrinsic size from the S3 dimension manifest. The tile reserves this
+   *  frame before the image arrives, so a masonry column never re-flows
+   *  (the tiles used to be 4:3 until a client-side probe corrected them). */
+  width?: number;
+  height?: number;
   /** Lightbox image: a 1600 px WebP, never the multi-MB original. */
   viewUrl: string;
   /** Gallery tile: 800 px WebP (480 px on phones via `tileSrcSet`). */
@@ -47,6 +52,32 @@ function isImageKey(key: string) {
 
 function fileExtension(key: string) {
   return key.split(".").pop()?.toLowerCase() ?? "jpg";
+}
+
+/** Written by ~/.hermes/scripts/gallery_media_index.py (ranged GET + exiftool):
+ *  key -> {w, h, taken}. Missing/unreadable is not fatal. */
+const DIMENSIONS_KEY = "_media-index.json";
+
+/** Older manifests store `[w, h]`; current ones store `{w, h, taken}`. */
+type ManifestEntry = { w?: number; h?: number; taken?: string } | [number, number];
+
+function entrySize(entry: ManifestEntry | undefined) {
+  if (!entry) return undefined;
+  if (Array.isArray(entry)) return { w: entry[0], h: entry[1] };
+  return { w: entry.w, h: entry.h };
+}
+
+async function getManifest(client: S3Client, bucket: string, prefix: string) {
+  try {
+    const object = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: `${prefix.replace(/\/+$/, "")}/${DIMENSIONS_KEY}` }),
+    );
+    const raw = await object.Body?.transformToString();
+    const parsed = raw ? JSON.parse(raw) : null;
+    return (parsed?.items ?? {}) as Record<string, ManifestEntry>;
+  } catch {
+    return {} as Record<string, ManifestEntry>;
+  }
 }
 
 async function getMediaItems(): Promise<MediaItem[]> {
@@ -93,6 +124,8 @@ async function getMediaItems(): Promise<MediaItem[]> {
   // Sort by lastModified descending (fresh to old)
   entries.sort((a, b) => b.lastModified - a.lastModified);
 
+  const manifest = await getManifest(client, cfg.bucket, cfg.prefix);
+
   return entries.map((entry, index) => {
     const ext = fileExtension(entry.key);
     const ordinal = String(index + 1).padStart(3, "0");
@@ -110,8 +143,11 @@ async function getMediaItems(): Promise<MediaItem[]> {
     // Views and tiles come from the thumb route (WebP, resized); only the
     // download link points at the original file.
     const thumb = (w: number) => `/api/media/thumb?token=${encodedToken}&w=${w}`;
+    const size = entrySize(manifest[entry.key]);
     return {
       id: `${index}`,
+      width: size?.w,
+      height: size?.h,
       viewUrl: thumb(1600),
       tileUrl: thumb(800),
       tileSrcSet: [480, 800, 1600].map((w) => `${thumb(w)} ${w}w`).join(", "),

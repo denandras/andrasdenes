@@ -12,6 +12,9 @@ type MediaItem = {
   /** Resized tile variants; `viewUrl` is used when an item has none. */
   tileUrl?: string;
   tileSrcSet?: string;
+  /** Intrinsic size from the S3 manifest — the frame is final at first paint. */
+  width?: number;
+  height?: number;
   downloadUrl: string;
 };
 
@@ -25,6 +28,8 @@ function FxCard({
   src,
   srcSet,
   sizes,
+  width,
+  height,
   shouldReveal,
   alt,
   backgroundClassName = "",
@@ -33,13 +38,17 @@ function FxCard({
   src: string;
   srcSet?: string;
   sizes?: string;
+  width?: number;
+  height?: number;
   shouldReveal: boolean;
   alt: string;
   backgroundClassName?: string;
   onRevealed: () => void;
 }) {
   const [mounted, setMounted] = useState(false);
-  const [ratio, setRatio] = useState("4 / 3");
+  const [ratio, setRatio] = useState(
+    width && height ? `${width} / ${height}` : "4 / 3",
+  );
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -47,7 +56,10 @@ function FxCard({
   // Probe the image's natural aspect ratio (browser HTTP-caches the fetch;
   // this is the same URL the lightbox shows).
   useEffect(() => {
-    if (!mounted) return;
+    // Server-side dimensions win: never correct a ratio the image already gave
+    // us, because changing it re-flows every masonry column (the "staggering"
+    // bug). The probe is only a fallback for photos missing from the manifest.
+    if (!mounted || (width && height)) return;
     // document.createElement: `Image` here is shadowed by the next/image import.
     const probe = document.createElement("img");
     probe.src = src;
@@ -63,7 +75,7 @@ function FxCard({
     return () => {
       probe.onload = null;
     };
-  }, [src, mounted]);
+  }, [src, mounted, width, height]);
 
   // Calm loading: one persistent <img> inside a stable aspect-ratio frame,
   // 300 ms opacity crossfade on load. No WebGL mosaic, no pulse, no zoom,
@@ -219,6 +231,12 @@ export default function MediaGallery({
           const isLoaded = !!loadedIds[item.id];
           const hasFailed = !!failedIds[item.id];
           const isVisible = !!visibleIds[item.id] || index < 6;
+          // Same frame for the loaded tile and its placeholders, so nothing
+          // moves while the photo arrives.
+          const placeholderFrame =
+            item.width && item.height
+              ? { aspectRatio: `${item.width} / ${item.height}` }
+              : { aspectRatio: "4 / 3" };
 
           return (
             <div key={item.id} data-card-id={item.id} className="mb-4 break-inside-avoid">
@@ -232,12 +250,12 @@ export default function MediaGallery({
               >
                 {/* persistent tile: static frame + opacity crossfade on load */}
                 {hasFailed ? (
-                  <div className="relative flex w-full items-center justify-center bg-neutral-dark/60" style={{ aspectRatio: "4 / 3" }}>
+                  <div className="relative flex w-full items-center justify-center bg-neutral-dark/60" style={placeholderFrame}>
                     <p className="text-sm text-neutral-500">Image failed to load.</p>
                   </div>
                 ) : !isVisible ? (
                   // Not yet triggered — static pulse placeholder
-                  <div className="relative w-full" style={{ aspectRatio: "4 / 3" }}>
+                  <div className="relative w-full" style={placeholderFrame}>
                     <div className="absolute inset-0 animate-pulse bg-neutral-dark/70" />
                     <div className="absolute inset-0 flex items-center justify-center">
                       <svg className="h-8 w-8 text-neutral-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -249,6 +267,8 @@ export default function MediaGallery({
                   <FxCard
                     src={item.tileUrl ?? item.viewUrl}
                     srcSet={item.tileSrcSet}
+                    width={item.width}
+                    height={item.height}
                     sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 32vw"
                     shouldReveal={isLoaded}
                     alt={item.title || `Gallery image ${index + 1}`}
