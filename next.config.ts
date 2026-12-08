@@ -16,6 +16,17 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        // /art is retired (2026-12); keep old links and bookmarks on the site.
+        source: "/art",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/art/:path*",
+        destination: "/",
+        permanent: true,
+      },
+      {
         source: "/rec",
         destination: "https://rec.andrasdenes.com",
         permanent: true,
