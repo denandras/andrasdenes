@@ -94,7 +94,13 @@ export function getMediaTokenSecret(): string | null {
   const dedicated = fromRepoEnv("MEDIA_TOKEN_SECRET")?.trim();
   if (dedicated) return dedicated;
 
-  // Backward-compatible fallback; prefer MEDIA_TOKEN_SECRET in production.
-  const fallback = fromRepoEnv("S4_SECRET_ACCESS_KEY")?.trim();
-  return fallback || null;
+  // Never sign media tokens with the S3 secret: a token then doubles as proof
+  // of the bucket credential, and rotating S3 silently breaks every media URL.
+  // Local dev may fall back; production/preview fail closed.
+  if (process.env.NODE_ENV === "development") {
+    console.warn("[s4-config] MEDIA_TOKEN_SECRET missing - using S3 secret in dev only");
+    return fromRepoEnv("S4_SECRET_ACCESS_KEY")?.trim() || null;
+  }
+  console.error("[s4-config] MEDIA_TOKEN_SECRET is not configured");
+  return null;
 }
