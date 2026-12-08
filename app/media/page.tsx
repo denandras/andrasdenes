@@ -11,13 +11,22 @@ import { createMediaAccessToken } from "@/lib/media-access-token";
 
 type MediaItem = {
   id: string;
+  /** Lightbox image: a 1600 px WebP, never the multi-MB original. */
   viewUrl: string;
+  /** Gallery tile: 800 px WebP (480 px on phones via `tileSrcSet`). */
+  tileUrl: string;
+  tileSrcSet: string;
+  /** Download stays the untouched original. */
   downloadUrl: string;
   title?: string;
 };
 
 const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "avif"]);
-const MEDIA_TOKEN_TTL_MS = 60 * 60 * 1000; // 60 min
+// Token/URL must be stable for days, not hours: Vercel caches file+thumb
+// responses by FULL URL, so a drifting exp invalidates the origin on every
+// render. Pin to a fixed 7-day epoch window (same scheme as rezkorut.hu).
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const mediaTokenExpiry = () => (Math.floor(Date.now() / WEEK_MS) + 2) * WEEK_MS;
 
 export const metadata: Metadata = {
   title: "Media – András Dénes | Trombonist",
@@ -92,15 +101,20 @@ async function getMediaItems(): Promise<MediaItem[]> {
       {
         key: entry.key,
         name: safeName,
-        exp: Date.now() + MEDIA_TOKEN_TTL_MS,
+        exp: mediaTokenExpiry(),
       },
       tokenSecret,
     );
     const encodedToken = encodeURIComponent(accessToken);
 
+    // Views and tiles come from the thumb route (WebP, resized); only the
+    // download link points at the original file.
+    const thumb = (w: number) => `/api/media/thumb?token=${encodedToken}&w=${w}`;
     return {
       id: `${index}`,
-      viewUrl: `/api/media/file?token=${encodedToken}`,
+      viewUrl: thumb(1600),
+      tileUrl: thumb(800),
+      tileSrcSet: [480, 800, 1600].map((w) => `${thumb(w)} ${w}w`).join(", "),
       downloadUrl: `/api/media/file?token=${encodedToken}&download=1`,
     };
   });

@@ -9,6 +9,9 @@ type MediaItem = {
   id: string;
   title?: string;
   viewUrl: string;
+  /** Resized tile variants; `viewUrl` is used when an item has none. */
+  tileUrl?: string;
+  tileSrcSet?: string;
   downloadUrl: string;
 };
 
@@ -20,12 +23,16 @@ type MediaItem = {
  */
 function FxCard({
   src,
+  srcSet,
+  sizes,
   shouldReveal,
   alt,
   backgroundClassName = "",
   onRevealed,
 }: {
   src: string;
+  srcSet?: string;
+  sizes?: string;
   shouldReveal: boolean;
   alt: string;
   backgroundClassName?: string;
@@ -73,6 +80,8 @@ function FxCard({
     >
       <img
         src={src}
+        srcSet={srcSet}
+        sizes={sizes}
         alt={alt}
         loading="lazy"
         decoding="async"
@@ -110,6 +119,37 @@ export default function MediaGallery({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Hydration sweep: an <img> that finished loading BEFORE React hydrated never
+  // fires onLoad, so its tile stayed at opacity 0 forever — blank tiles. The
+  // resized thumbs arrive in milliseconds, so this trap fires far more often
+  // than it did with multi-MB originals. Mark every already-complete image.
+  useEffect(() => {
+    const sweep = () => {
+      const found: Record<string, boolean> = {};
+      document.querySelectorAll<HTMLElement>("[data-media-item]").forEach((el) => {
+        const id = el.dataset.mediaItem;
+        if (!id) return;
+        const img = el.querySelector<HTMLImageElement>("img");
+        if (img && img.complete && img.naturalWidth > 0) found[id] = true;
+      });
+      if (!Object.keys(found).length) return;
+      setLoadedIds((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const id of Object.keys(found)) {
+          if (!next[id]) {
+            next[id] = true;
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    };
+    sweep();
+    const timers = [150, 600, 1500].map((ms) => window.setTimeout(sweep, ms));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [items]);
 
   // Track which items have entered the viewport (for lazy loading trigger)
   useEffect(() => {
@@ -183,6 +223,7 @@ export default function MediaGallery({
           return (
             <div key={item.id} data-card-id={item.id} className="mb-4 break-inside-avoid">
               <article
+                data-media-item={item.id}
                 className="group relative overflow-hidden rounded-xl border border-neutral-border bg-neutral-dark/40"
                 onClick={() => isLoaded && !hasFailed && setLightboxIndex(index)}
                 onContextMenu={(e) => e.preventDefault()}
@@ -206,7 +247,9 @@ export default function MediaGallery({
                   </div>
                 ) : (
                   <FxCard
-                    src={item.viewUrl}
+                    src={item.tileUrl ?? item.viewUrl}
+                    srcSet={item.tileSrcSet}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 32vw"
                     shouldReveal={isLoaded}
                     alt={item.title || `Gallery image ${index + 1}`}
                     backgroundClassName={imageBackgroundClassName}
@@ -217,7 +260,7 @@ export default function MediaGallery({
                 {/* Hidden loader img — fires onLoad (drives the reveal) / onError (failure state) */}
                 {isVisible && !isLoaded && !hasFailed && (
                   <img
-                    src={item.viewUrl}
+                    src={item.tileUrl ?? item.viewUrl}
                     alt=""
                     className="hidden"
                     onLoad={() => setLoadedIds((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }))}

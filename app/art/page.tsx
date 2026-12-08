@@ -102,7 +102,8 @@ async function getArtItems(): Promise<MediaItem[]> {
     return {
       id: `${index}`,
       title: extractTitle(key),
-      viewUrl: `/api/media/file?token=${encodedToken}`,
+      // 1600 px WebP view; the download link keeps the original.
+      viewUrl: `/api/media/thumb?token=${encodedToken}&w=1600`,
       downloadUrl: `/api/media/file?token=${encodedToken}&download=1`,
     };
   });
