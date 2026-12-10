@@ -40,7 +40,7 @@ const cvSections = [
   {
     title: "Auditions",
     items: [
-      { era: "2025", title: "Óbudai Danubia Orchestra", detail: "Winner" },
+      { era: "2025", title: "Danubia Orchestra", detail: "Winner" },
       { era: "2024", title: "Alba Regia Symphony Orchestra", detail: "Winner" },
       { era: "2024", title: "Hungarian State Opera", detail: "Qualified" },
     ],

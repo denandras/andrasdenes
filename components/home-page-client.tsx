@@ -35,6 +35,7 @@ export default function HomePageClient({ initialLanguage }: HomePageClientProps)
     ? {
         titleName: "Dénes András",
         subtitle: "Harsonaművész",
+        orchestraDanubia: "Óbudai Danubia Zenekar",
         featuredVideoLabel: "Kiemelt felvétel",
         videoCaption: "Nino Rota: Harsonaverseny – Dénes András, harsona",
         orchestras: "Zenekarok",
@@ -56,6 +57,7 @@ export default function HomePageClient({ initialLanguage }: HomePageClientProps)
     : {
         titleName: "András Dénes",
         subtitle: "Trombone",
+        orchestraDanubia: "Danubia Orchestra",
         featuredVideoLabel: "Featured Recording",
         videoCaption: "Nino Rota: Trombone Concerto – András Dénes, trombone",
         orchestras: "Orchestras",
@@ -69,9 +71,9 @@ export default function HomePageClient({ initialLanguage }: HomePageClientProps)
         brassBoulevardName: "Brass Boulevard",
         footerTagline: "Trombonist Portfolio • Budapest, Hungary",
         bioParagraphs: [
-          "András Dénes is a Hungarian trombonist, born in Hungary and currently based in Budapest. Having completed his Master's degree at the Franz Liszt Academy of Music, he is the second trombonist of the Óbudai Danubia Orchestra and principal trombonist of the Alba Regia Symphony Orchestra. His artistic profile combines orchestral performance, chamber music, and contemporary creation, with a strong focus on international professional integration and visibility.",
-          "He is the recipient of several major awards, including the György Cziffra Young Talent Award, the MOL Young Talent Award, the Bank of China Scholarship, and the Hungarian National Higher Education Scholarship. A decisive milestone in his international development was his success at the Frank Smith Competition of the International Trombone Association Festival (USA), which laid the foundation for his professional presence beyond Europe. He is also the second prize winner of the 2026 Thailand International Trombone Festival.",
-          "He is an active member of several chamber and project-based formations, including SzegEd TRombone ENsemble, Brass Boulevard brass septet, and Budapest Orchestra Project Bigband. His contemporary work includes collaborations with Péter Eötvös, UMZE Ensemble, and living composers, as well as studio recordings and composer-focused concert formats. His long-term artistic aim is to contribute to the renewal of classical music through high-level performance, contemporary collaboration, and sustained international professional exchange.",
+          "András Dénes is a Hungarian trombonist based in Budapest. After completing his Master's degree at the Franz Liszt Academy of Music, he became second trombonist of the Danubia Orchestra and principal trombonist of the Alba Regia Symphony Orchestra. His artistic profile brings together orchestral performance, chamber music and collaboration with contemporary composers, with a particular focus on international professional integration and visibility.",
+          "His awards include the György Cziffra Young Talent Award, the MOL Young Talent Award, the Bank of China Scholarship and the Hungarian National Higher Education Scholarship. A decisive milestone in his international development was his success at the Frank Smith Competition of the International Trombone Association Festival (USA), which established his presence beyond Europe; in 2026 he also took second prize at the Thailand International Trombone Festival.",
+          "He is an active member of several chamber and project-based formations, including the Szeged Trombone Ensemble, the Brass Boulevard brass septet and the Budapest Orchestra Project Bigband. His contemporary work includes collaborations with Péter Eötvös, the UMZE Ensemble and living composers, as well as studio recordings and composer-focused concert formats. His long-term artistic aim is to contribute to the renewal of classical music through performance at the highest level, contemporary collaboration and lasting international professional relationships.",
         ],
       };
 
@@ -283,7 +285,7 @@ export default function HomePageClient({ initialLanguage }: HomePageClientProps)
                 <p className="mb-1 text-xs font-bold tracking-widest text-primary uppercase">
                   {labels.roleSecond}
                 </p>
-                <h3 className="font-display mb-1 text-xl font-semibold">Óbudai Danubia Zenekar</h3>
+                <h3 className="font-display mb-1 text-xl font-semibold">{labels.orchestraDanubia}</h3>
                 <p className="text-sm text-neutral-300">{labels.descObudai}</p>
               </a>
             </div>

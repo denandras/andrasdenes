@@ -8,7 +8,7 @@ import { getMediaTokenSecret, getS4Config, getS4CvPrefix, getS4UpcomingPrefix } 
 
 export const metadata: Metadata = {
   title: "CV – András Dénes | Trombonist",
-  description: "Curriculum vitae of András Dénes — Hungarian trombonist based in Budapest. Principal trombone of Alba Regia Symphony Orchestra, member of Óbudai Danubia Orchestra.",
+  description: "Curriculum vitae of András Dénes — Hungarian trombonist based in Budapest. Principal trombone of Alba Regia Symphony Orchestra, member of the Danubia Orchestra.",
   openGraph: {
     title: "CV – András Dénes | Trombonist",
     description: "Curriculum vitae of András Dénes — Hungarian trombonist based in Budapest.",

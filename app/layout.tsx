@@ -17,7 +17,7 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   metadataBase: new URL("https://andrasdenes.com"),
   title: "András Dénes | Trombonist",
-  description: "András Dénes – Hungarian trombonist based in Budapest. Principal trombone of Alba Regia Symphony Orchestra, member of Óbudai Danubia Orchestra. Bookings and inquiries welcome.",
+  description: "András Dénes – Hungarian trombonist based in Budapest. Principal trombone of Alba Regia Symphony Orchestra, member of the Danubia Orchestra. Bookings and inquiries welcome.",
   icons: {
     icon: [
       { url: "/favicon-circle.svg", type: "image/svg+xml" },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "András Dénes | Trombonist",
-    description: "Hungarian trombonist based in Budapest. Principal trombone of Alba Regia Symphony Orchestra, member of Óbudai Danubia Orchestra.",
+    description: "Hungarian trombonist based in Budapest. Principal trombone of Alba Regia Symphony Orchestra, member of the Danubia Orchestra.",
     url: "https://andrasdenes.com",
     siteName: "András Dénes",
     images: [
@@ -93,7 +93,7 @@ export default function RootLayout({
                 },
                 {
                   "@type": "PerformingGroup",
-                  "name": "Óbudai Danubia Orchestra",
+                  "name": "Danubia Orchestra",
                   "url": "https://utazenehez.hu",
                 },
               ],
