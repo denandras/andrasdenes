@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     title: "CV – András Dénes | Trombonist",
     description: "Curriculum vitae of András Dénes — Hungarian trombonist based in Budapest.",
     url: "https://andrasdenes.com/cv",
+    images: [{ url: "/og-rec.jpg", width: 1200, height: 630, alt: "András Dénes – trombonist" }],
   },
 };
 

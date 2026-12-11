@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     title: "Contact – András Dénes | Trombonist",
     description: "Get in touch with András Dénes — booking inquiries and concert engagements welcome.",
     url: "https://andrasdenes.com/contact",
+    images: [{ url: "/og-rec.jpg", width: 1200, height: 630, alt: "András Dénes – trombonist" }],
   },
 };
 

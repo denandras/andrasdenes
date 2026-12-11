@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     title: "Privacy – András Dénes | Trombonist",
     description: "Privacy policy for andrasdenes.com and András Dénes's personal automation apps.",
     url: "https://andrasdenes.com/privacy",
+    images: [{ url: "/og-rec.jpg", width: 1200, height: 630, alt: "András Dénes – trombonist" }],
   },
 };
 

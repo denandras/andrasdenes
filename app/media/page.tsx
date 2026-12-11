@@ -40,6 +40,7 @@ export const metadata: Metadata = {
     title: "Media – András Dénes | Trombonist",
     description: "Photos and media gallery of András Dénes, Hungarian trombonist based in Budapest.",
     url: "https://andrasdenes.com/media",
+    images: [{ url: "/og-rec.jpg", width: 1200, height: 630, alt: "András Dénes – trombonist" }],
   },
 };
 
