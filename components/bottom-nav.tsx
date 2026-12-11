@@ -15,6 +15,7 @@ export default function BottomNav({ active }: BottomNavProps) {
         <Link
           href="/cv"
           prefetch={true}
+          aria-label="Önéletrajz"
           className={`${itemBase} ${
             active === "cv"
               ? "text-primary"
@@ -27,6 +28,7 @@ export default function BottomNav({ active }: BottomNavProps) {
         <Link
           href="/"
           prefetch={true}
+          aria-label="Főoldal"
           className={`${itemBase} ${
             active === "home" ? "text-primary" : "text-neutral-400 hover:text-primary"
           }`}
@@ -37,6 +39,7 @@ export default function BottomNav({ active }: BottomNavProps) {
         <Link
           href="/media"
           prefetch={true}
+          aria-label="Média"
           className={`${itemBase} ${
             active === "media"
               ? "text-primary"
@@ -49,6 +52,7 @@ export default function BottomNav({ active }: BottomNavProps) {
         <Link
           href="/contact"
           prefetch={true}
+          aria-label="Kapcsolat"
           className={`${itemBase} ${
             active === "contact"
               ? "text-primary"

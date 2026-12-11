@@ -213,7 +213,7 @@ export default function ContactPageClient({ initialLanguage }: ContactPageClient
                             placeholder={labels.placeholderName}
                             required
                             title=""
-                            className="w-full rounded-lg border border-primary/20 bg-background-dark px-4 py-3 text-neutral-100 placeholder:text-neutral-500 transition-all focus:ring-2 focus:ring-primary/50 focus:outline-none"
+                            className="w-full rounded-lg border border-primary/20 bg-background-dark px-4 py-3 text-neutral-100 placeholder:text-neutral-400 transition-all focus:ring-2 focus:ring-primary/50 focus:outline-none"
                           />
                         </div>
 
@@ -226,7 +226,7 @@ export default function ContactPageClient({ initialLanguage }: ContactPageClient
                             placeholder={labels.placeholderEmail}
                             required
                             title=""
-                            className="w-full rounded-lg border border-primary/20 bg-background-dark px-4 py-3 text-neutral-100 placeholder:text-neutral-500 transition-all focus:ring-2 focus:ring-primary/50 focus:outline-none"
+                            className="w-full rounded-lg border border-primary/20 bg-background-dark px-4 py-3 text-neutral-100 placeholder:text-neutral-400 transition-all focus:ring-2 focus:ring-primary/50 focus:outline-none"
                           />
                         </div>
                       </div>
@@ -240,7 +240,7 @@ export default function ContactPageClient({ initialLanguage }: ContactPageClient
                           placeholder={labels.placeholderMessage}
                           required
                           title=""
-                          className="w-full resize-none rounded-lg border border-primary/20 bg-background-dark px-4 py-3 text-neutral-100 placeholder:text-neutral-500 transition-all focus:ring-2 focus:ring-primary/50 focus:outline-none"
+                          className="w-full resize-none rounded-lg border border-primary/20 bg-background-dark px-4 py-3 text-neutral-100 placeholder:text-neutral-400 transition-all focus:ring-2 focus:ring-primary/50 focus:outline-none"
                         />
                       </div>
 

@@ -251,7 +251,7 @@ export default function MediaGallery({
                 {/* persistent tile: static frame + opacity crossfade on load */}
                 {hasFailed ? (
                   <div className="relative flex w-full items-center justify-center bg-neutral-dark/60" style={placeholderFrame}>
-                    <p className="text-sm text-neutral-500">Image failed to load.</p>
+                    <p className="text-sm text-neutral-400">Image failed to load.</p>
                   </div>
                 ) : !isVisible ? (
                   // Not yet triggered — static pulse placeholder

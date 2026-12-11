@@ -382,10 +382,10 @@ export default function HomePageClient({ initialLanguage }: HomePageClientProps)
             className="h-[53px] w-auto opacity-90"
           />
         </div>
-        <p className="mb-2 text-xs font-medium tracking-widest text-neutral-500 uppercase">
+        <p className="mb-2 text-xs font-medium tracking-widest text-neutral-400 uppercase">
           © {currentYear} {labels.titleName}
         </p>
-        <p className="text-[10px] text-neutral-600">{labels.footerTagline}</p>
+        <p className="text-[11px] text-neutral-400">{labels.footerTagline}</p>
       </footer>
     </div>
   );
