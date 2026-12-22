@@ -4,6 +4,7 @@ import Image from "next/image";
 import BottomNav from "@/components/bottom-nav";
 import BrandMark from "@/components/brand-mark";
 import LanguageSwitcher, { useSiteLanguage } from "@/components/language-switcher";
+import SetRagText from "@/components/set-rag-text";
 import { IconGroups } from "@/components/icons";
 import type { SiteLanguage } from "@/lib/site-language";
 import { useEffect, useRef, useState } from "react";
@@ -357,14 +358,13 @@ export default function HomePageClient({ initialLanguage }: HomePageClientProps)
         <section className="px-6 pt-6 pb-16" data-reveal>
           <div className="flex w-full flex-col gap-6" data-reveal style={{ "--reveal-delay": "120ms" }}>
             {labels.bioParagraphs.map((paragraph, idx) => (
-              <p
-                key={`bio-${idx}`}
-                className={`w-full text-justify text-base leading-relaxed italic text-neutral-300 md:w-[86%] md:text-lg md:leading-8 lg:w-[82%] pl-1 pr-1 ${idx % 2 === 0 ? "md:self-start md:text-left" : "md:self-end md:text-right"}`}
+              <SetRagText
+                key={`bio-${language}-${idx}`}
+                text={paragraph}
+                className={`w-full text-base leading-relaxed italic text-neutral-300 md:w-[86%] md:text-lg md:leading-8 lg:w-[82%] pl-1 pr-1 ${idx % 2 === 0 ? "md:self-start md:text-left" : "md:self-end md:text-right"}`}
                 data-reveal
                 style={{ "--reveal-delay": `${380 + idx * 55}ms` }}
-              >
-                {paragraph}
-              </p>
+              />
             ))}
           </div>
         </section>
