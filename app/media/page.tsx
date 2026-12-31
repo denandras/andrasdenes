@@ -113,6 +113,10 @@ async function getMediaItems(): Promise<MediaItem[]> {
 
     for (const obj of list.Contents ?? []) {
       if (!obj.Key) continue;
+      // The presigned WebP variants live in a sibling folder whose name starts
+      // with the prefix (".../Present" also matches ".../Present-variants/") —
+      // never list the derivatives as if they were photos.
+      if (obj.Key.includes("-variants/")) continue;
       if (!isImageKey(obj.Key)) continue;
       entries.push({
         key: obj.Key,
