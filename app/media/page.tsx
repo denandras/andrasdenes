@@ -5,6 +5,7 @@ import LanguageSwitcher from "@/components/language-switcher";
 import MediaGallery from "@/components/media-gallery";
 import { GetObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { getMediaTokenSecret, getS4Config } from "@/lib/s4-config";
+import { isR2, presignMediaKey, variantsPrefixFor } from "@/lib/media-public-url";
 import { cookies } from "next/headers";
 import { normalizeSiteLanguage, SITE_LANGUAGE_COOKIE } from "@/lib/site-language";
 import { createMediaAccessToken } from "@/lib/media-access-token";
@@ -127,7 +128,10 @@ async function getMediaItems(): Promise<MediaItem[]> {
 
   const manifest = await getManifest(client, cfg.bucket, cfg.prefix);
 
-  return entries.map((entry, index) => {
+  const variantsPrefix = variantsPrefixFor(cfg.prefix);
+
+  return Promise.all(
+    entries.map(async (entry, index) => {
     const ext = fileExtension(entry.key);
     const ordinal = String(index + 1).padStart(3, "0");
     const safeName = `andras-denes-media-${ordinal}.${ext}`;
@@ -141,9 +145,15 @@ async function getMediaItems(): Promise<MediaItem[]> {
     );
     const encodedToken = encodeURIComponent(accessToken);
 
-    // Views and tiles come from the thumb route (WebP, resized); only the
-    // download link points at the original file.
-    const thumb = (w: number) => `/api/media/thumb?token=${encodedToken}&w=${w}`;
+    // Views and tiles: on R2 the browser fetches the pre-built WebP variants
+    // straight from the bucket (no Vercel bytes); otherwise the thumb route
+    // keeps serving them. The download link always uses the original file.
+    const sourceStem = (entry.key.split("/").pop() ?? "").replace(/\.[^.]+$/, "");
+    const presigned = new Map<number, string | null>();
+    for (const w of [480, 800, 1600]) {
+      presigned.set(w, isR2() ? await presignMediaKey(`${variantsPrefix}${sourceStem}-${w}.webp`) : null);
+    }
+    const thumb = (w: number) => presigned.get(w) ?? `/api/media/thumb?token=${encodedToken}&w=${w}`;
     const size = entrySize(manifest[entry.key]);
     return {
       id: `${index}`,
@@ -154,7 +164,8 @@ async function getMediaItems(): Promise<MediaItem[]> {
       tileSrcSet: [480, 800, 1600].map((w) => `${thumb(w)} ${w}w`).join(", "),
       downloadUrl: `/api/media/file?token=${encodedToken}&download=1`,
     };
-  });
+    }),
+  );
 }
 
 export default async function MediaPage({
