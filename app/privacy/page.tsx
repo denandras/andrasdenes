@@ -39,7 +39,7 @@ export default function PrivacyPage() {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 pt-10 pb-28">
-        <p className="text-sm text-neutral-400">Last updated: 8 December 2026</p>
+        <p className="text-sm text-neutral-400">Last updated: 1 January 2027</p>
 
         <div className="mt-8 space-y-8 text-base leading-relaxed text-neutral-300">
           <section>
@@ -63,6 +63,21 @@ export default function PrivacyPage() {
               and media delivery are handled by Vercel and a self-hosted object store; their servers
               keep ordinary technical logs (IP address, browser, time of request) for operation and
               abuse prevention.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="font-display text-xl font-bold tracking-tight text-neutral-100 uppercase">
+              Website analytics
+            </h2>
+            <p className="mt-2">
+              This site measures traffic with Cloudflare Web Analytics. It counts page views in
+              aggregate: it sets no cookies, stores nothing on your device, and does not build a
+              profile of visitors, which is why no cookie banner is shown. The legal basis is our
+              legitimate interest in knowing which pages are read (GDPR Art. 6(1)(f)).
+              Cloudflare, Inc. (USA) processes the measurements on our behalf and keeps the last six
+              months of data — the most recent seven days unsampled, older data aggregated to about
+              10%.
             </p>
           </section>
 
@@ -125,7 +140,11 @@ export default function PrivacyPage() {
               <a className={linkClass} href="https://myaccount.google.com/permissions">
                 Google fiókhozzáférések
               </a>{" "}
-              oldalon. Adatkérés, helyesbítés vagy törlés: denandras@gmail.com.
+              oldalon. Adatkérés, helyesbítés vagy törlés: denandras@gmail.com. A látogatottságot a
+              Cloudflare Web Analytics méri: sütit és helyi tárolót nem használ, semmit nem tárol a
+              látogató eszközén, csak összesített oldalmegtekintéseket számol (jogalap: jogos érdek,
+              GDPR 6. cikk (1) f)); az adatfeldolgozó a Cloudflare, Inc. (Egyesült Államok), az adatok
+              legfeljebb hat hónapig érhetők el.
             </p>
           </section>
         </div>
